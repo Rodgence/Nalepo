@@ -7,26 +7,36 @@ $pesapal_transaction_tracking_id = $_GET['pesapal_transaction_tracking_id'] ?? '
 $pesapal_merchant_reference = $_GET['pesapal_merchant_reference'] ?? '';
 
 if (!empty($pesapal_transaction_tracking_id) && !empty($pesapal_merchant_reference)) {
-    $pesapal = new PesaPalIntegration();
-    $status = $pesapal->queryPaymentStatus($pesapal_merchant_reference, $pesapal_transaction_tracking_id);
-    
-    // Parse status response
-    $status_parts = explode(',', $status);
-    $payment_status = trim($status_parts[0] ?? '');
-    
-    if ($payment_status === 'COMPLETED') {
-        // Payment successful
-        $success_message = "Thank you for your donation! Your payment has been processed successfully.";
-        $donation_details = $_SESSION['donation_details'] ?? null;
+    try {
+        $pesapal = new PesaPalIntegration();
+        $status_response = $pesapal->queryPaymentStatus($pesapal_merchant_reference, $pesapal_transaction_tracking_id);
         
-        // Here you can save to database, send confirmation emails, etc.
+        // Check if response is valid
+        if (is_array($status_response) && isset($status_response['payment_status_description'])) {
+            $payment_status = strtoupper(trim($status_response['payment_status_description']));
+        } else {
+            // Fallback for old format
+            $status_parts = explode(',', is_string($status_response) ? $status_response : '');
+            $payment_status = trim($status_parts[0] ?? '');
+        }
         
-    } else if ($payment_status === 'PENDING') {
-        // Payment pending
-        $success_message = "Your payment is being processed. You will receive a confirmation once completed.";
-    } else {
-        // Payment failed
-        $error_message = "Payment was not completed. Please try again.";
+        if ($payment_status === 'COMPLETED') {
+            // Payment successful
+            $success_message = "Thank you for your donation! Your payment has been processed successfully.";
+            $donation_details = $_SESSION['donation_details'] ?? null;
+            
+            // Here you can save to database, send confirmation emails, etc.
+            
+        } else if ($payment_status === 'PENDING') {
+            // Payment pending
+            $success_message = "Your payment is being processed. You will receive a confirmation once completed.";
+        } else {
+            // Payment failed
+            $error_message = "Payment was not completed. Please try again.";
+        }
+    } catch (Exception $e) {
+        error_log('PesaPal Callback Error: ' . $e->getMessage());
+        $error_message = "There was an error verifying your payment status. Please contact support with reference: " . htmlspecialchars($pesapal_merchant_reference);
     }
 }
 

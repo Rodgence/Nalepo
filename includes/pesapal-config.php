@@ -1,29 +1,38 @@
 <?php
-// PesaPal Configuration for API 3.0
+require_once __DIR__ . '/env-loader.php';
+
+EnvLoader::load();
+
 class PesaPalConfig {
-    // Sandbox URLs (for testing)
-    const SANDBOX_CONSUMER_KEY = 'your_sandbox_consumer_key_here';
-    const SANDBOX_CONSUMER_SECRET = 'your_sandbox_consumer_secret_here';
     const SANDBOX_BASE_URL = 'https://cybqa.pesapal.com/pesapalv3';
-    
-    // Live URLs (for production)
-    const LIVE_CONSUMER_KEY = '';
-    const LIVE_CONSUMER_SECRET = '';
     const LIVE_BASE_URL = 'https://pay.pesapal.com/v3';
     
-    // Current environment (set to 'live' for production)
-    const ENVIRONMENT = 'live'; // Changed back to 'live'
+    public static function getEnvironment() {
+        return EnvLoader::get('PESAPAL_ENVIRONMENT', 'sandbox');
+    }
     
     public static function getConsumerKey() {
-        return self::ENVIRONMENT === 'sandbox' ? self::SANDBOX_CONSUMER_KEY : self::LIVE_CONSUMER_KEY;
+        $env = self::getEnvironment();
+        $key = $env === 'sandbox' ? 'PESAPAL_SANDBOX_CONSUMER_KEY' : 'PESAPAL_LIVE_CONSUMER_KEY';
+        return EnvLoader::required($key);
     }
     
     public static function getConsumerSecret() {
-        return self::ENVIRONMENT === 'sandbox' ? self::SANDBOX_CONSUMER_SECRET : self::LIVE_CONSUMER_SECRET;
+        $env = self::getEnvironment();
+        $key = $env === 'sandbox' ? 'PESAPAL_SANDBOX_CONSUMER_SECRET' : 'PESAPAL_LIVE_CONSUMER_SECRET';
+        return EnvLoader::required($key);
     }
     
     public static function getBaseUrl() {
-        return self::ENVIRONMENT === 'sandbox' ? self::SANDBOX_BASE_URL : self::LIVE_BASE_URL;
+        return self::getEnvironment() === 'sandbox' ? self::SANDBOX_BASE_URL : self::LIVE_BASE_URL;
+    }
+    
+    public static function getCallbackUrl() {
+        return EnvLoader::get('PESAPAL_CALLBACK_URL', EnvLoader::get('APP_URL', 'http://localhost/Nalepo') . '/payment-callback.php');
+    }
+    
+    public static function getAppUrl() {
+        return EnvLoader::get('APP_URL', 'http://localhost/Nalepo');
     }
 }
 ?>

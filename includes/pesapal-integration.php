@@ -53,7 +53,7 @@ class PesaPalIntegration {
         $url = $this->base_url . '/api/URLSetup/RegisterIPN';
         
         $data = [
-            'url' => 'http://localhost/Nalepo/payment-callback.php',
+            'url' => PesaPalConfig::getCallbackUrl(),
             'ipn_notification_type' => 'GET'
         ];
         
@@ -92,8 +92,8 @@ class PesaPalIntegration {
             'currency' => 'USD',
             'amount' => (float)$amount,
             'description' => $description,
-            'callback_url' => 'http://localhost/Nalepo/payment-callback.php',
-            'notification_id' => $this->notification_id, // This was missing!
+            'callback_url' => PesaPalConfig::getCallbackUrl(),
+            'notification_id' => $this->notification_id,
             'billing_address' => [
                 'email_address' => $email,
                 'phone_number' => $phone,
@@ -129,7 +129,7 @@ class PesaPalIntegration {
         return $decodedResponse['redirect_url'];
     }
     
-    public function queryPaymentStatus($reference) {
+    public function queryPaymentStatus($reference, $transaction_tracking_id = null) {
         $url = $this->base_url . '/api/Transactions/GetTransactionStatus?orderTrackingId=' . $reference;
         
         $ch = curl_init();

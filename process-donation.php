@@ -17,13 +17,7 @@ if ($_POST) {
         $description .= " - " . $message;
     }
     
-    // Initialize PesaPal
-    $pesapal = new PesaPalIntegration();
-    
-    // Generate payment URL
-    $payment_url = $pesapal->generatePaymentUrl($amount, $description, $reference, $email, $phone);
-    
-    // Store donation details in session
+    // Store donation details in session first
     session_start();
     $_SESSION['donation_details'] = array(
         'reference' => $reference,
@@ -34,6 +28,61 @@ if ($_POST) {
         'message' => $message,
         'timestamp' => date('Y-m-d H:i:s')
     );
+    
+    // Initialize PesaPal and generate payment URL with error handling
+    try {
+        $pesapal = new PesaPalIntegration();
+        $payment_url = $pesapal->generatePaymentUrl($amount, $description, $reference, $email, $phone);
+    } catch (Exception $e) {
+        // Log error and show user-friendly message
+        error_log('PesaPal Error: ' . $e->getMessage());
+        
+        // Display error page
+        ?>
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Payment Error - NALEPO</title>
+            <script src="https://cdn.tailwindcss.com"></script>
+            <script>
+                tailwind.config = {
+                    theme: {
+                        extend: {
+                            colors: {
+                                'maasai-red': '#B91C1C',
+                                'earth-brown': '#92400E',
+                                'savanna-green': '#059669',
+                                'sunset-orange': '#EA580C',
+                                'warm-beige': '#FEF3C7'
+                            }
+                        }
+                    }
+                }
+            </script>
+        </head>
+        <body class="bg-gray-50">
+            <div class="min-h-screen flex items-center justify-center py-12 px-4">
+                <div class="max-w-md w-full space-y-8 text-center">
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-6">
+                        <i class="fas fa-exclamation-circle text-red-500 text-4xl mb-4"></i>
+                        <h2 class="text-2xl font-bold text-red-800 mb-2">Payment System Error</h2>
+                        <p class="text-red-700 mb-4">We're experiencing technical difficulties with the payment system. Please try again later or contact support.</p>
+                        <p class="text-sm text-red-600">Error details have been logged for our technical team.</p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <a href="get-involved.php" class="bg-maasai-red hover:bg-red-700 text-white font-bold py-3 px-8 rounded-lg transition duration-300 inline-block">Try Again</a>
+                        <a href="contact.php" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-8 rounded-lg transition duration-300 inline-block">Contact Support</a>
+                    </div>
+                </div>
+            </div>
+        </body>
+        </html>
+        <?php
+        exit;
+    }
 ?>
 <!DOCTYPE html>
 <html lang="en">
