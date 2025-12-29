@@ -37,6 +37,10 @@ if ($_POST) {
         // Log error and show user-friendly message
         error_log('PesaPal Error: ' . $e->getMessage());
         
+        // Get error details for debugging
+        $error_details = htmlspecialchars($e->getMessage());
+        $show_debug = true; // Set to false in production after debugging
+        
         // Display error page
         ?>
         <!DOCTYPE html>
@@ -64,12 +68,19 @@ if ($_POST) {
         </head>
         <body class="bg-gray-50">
             <div class="min-h-screen flex items-center justify-center py-12 px-4">
-                <div class="max-w-md w-full space-y-8 text-center">
+                <div class="max-w-2xl w-full space-y-8 text-center">
                     <div class="bg-red-50 border border-red-200 rounded-lg p-6">
                         <i class="fas fa-exclamation-circle text-red-500 text-4xl mb-4"></i>
                         <h2 class="text-2xl font-bold text-red-800 mb-2">Payment System Error</h2>
                         <p class="text-red-700 mb-4">We're experiencing technical difficulties with the payment system. Please try again later or contact support.</p>
                         <p class="text-sm text-red-600">Error details have been logged for our technical team.</p>
+                        
+                        <?php if ($show_debug): ?>
+                        <div class="mt-4 p-4 bg-white rounded text-left">
+                            <p class="text-xs font-bold text-gray-700 mb-2">Debug Info (remove in production):</p>
+                            <pre class="text-xs text-gray-600 overflow-auto max-h-40"><?php echo $error_details; ?></pre>
+                        </div>
+                        <?php endif; ?>
                     </div>
                     
                     <div class="space-y-4">
