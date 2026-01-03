@@ -36,10 +36,15 @@ if ($_POST) {
     } catch (Exception $e) {
         // Log error and show user-friendly message
         error_log('PesaPal Error: ' . $e->getMessage());
-        
+
         // Get error details for debugging
         $error_details = htmlspecialchars($e->getMessage());
         $show_debug = true; // Set to false in production after debugging
+
+        // Check if it's a configuration error
+        $is_config_error = (strpos($e->getMessage(), 'credentials') !== false ||
+                           strpos($e->getMessage(), 'placeholder') !== false ||
+                           strpos($e->getMessage(), 'not set') !== false);
         
         // Display error page
         ?>
@@ -72,7 +77,19 @@ if ($_POST) {
                     <div class="bg-red-50 border border-red-200 rounded-lg p-6">
                         <i class="fas fa-exclamation-circle text-red-500 text-4xl mb-4"></i>
                         <h2 class="text-2xl font-bold text-red-800 mb-2">Payment System Error</h2>
-                        <p class="text-red-700 mb-4">We're experiencing technical difficulties with the payment system. Please try again later or contact support.</p>
+                        <?php if ($is_config_error): ?>
+                            <p class="text-red-700 mb-4">The payment system is not properly configured. Please contact the administrator to set up Pesapal API credentials.</p>
+                            <div class="bg-yellow-50 border border-yellow-200 rounded p-4 mb-4">
+                                <p class="text-sm text-yellow-800 font-semibold mb-2">For Administrators:</p>
+                                <ol class="text-sm text-yellow-700 list-decimal list-inside space-y-1">
+                                    <li>Get your Pesapal API credentials from <a href="https://www.pesapal.com" target="_blank" class="underline">pesapal.com</a></li>
+                                    <li>Update the .env file with your Consumer Key and Consumer Secret</li>
+                                    <li>Set PESAPAL_ENVIRONMENT to 'sandbox' for testing or 'live' for production</li>
+                                </ol>
+                            </div>
+                        <?php else: ?>
+                            <p class="text-red-700 mb-4">We're experiencing technical difficulties with the payment system. Please try again later or contact support.</p>
+                        <?php endif; ?>
                         <p class="text-sm text-red-600">Error details have been logged for our technical team.</p>
                         
                         <?php if ($show_debug): ?>

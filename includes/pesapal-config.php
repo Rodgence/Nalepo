@@ -14,13 +14,27 @@ class PesaPalConfig {
     public static function getConsumerKey() {
         $env = self::getEnvironment();
         $key = $env === 'sandbox' ? 'PESAPAL_SANDBOX_CONSUMER_KEY' : 'PESAPAL_LIVE_CONSUMER_KEY';
-        return EnvLoader::required($key);
+        $value = EnvLoader::required($key);
+
+        // Check if it's a placeholder value
+        if (strpos($value, 'your_') === 0 || strpos($value, '_here') !== false) {
+            throw new Exception("Please configure your Pesapal credentials in the .env file. The $key is still set to a placeholder value.");
+        }
+
+        return $value;
     }
-    
+
     public static function getConsumerSecret() {
         $env = self::getEnvironment();
         $key = $env === 'sandbox' ? 'PESAPAL_SANDBOX_CONSUMER_SECRET' : 'PESAPAL_LIVE_CONSUMER_SECRET';
-        return EnvLoader::required($key);
+        $value = EnvLoader::required($key);
+
+        // Check if it's a placeholder value
+        if (strpos($value, 'your_') === 0 || strpos($value, '_here') !== false) {
+            throw new Exception("Please configure your Pesapal credentials in the .env file. The $key is still set to a placeholder value.");
+        }
+
+        return $value;
     }
     
     public static function getBaseUrl() {

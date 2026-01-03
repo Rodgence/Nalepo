@@ -75,8 +75,7 @@ if (isset($_GET['mock']) && $_GET['mock'] === 'true') {
 </div>
 
 <?php
-}
-include 'includes/footer.php';
+} else {
 ?>
 <section class="py-16 bg-gray-50 min-h-screen">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -109,5 +108,8 @@ include 'includes/footer.php';
         </div>
     </div>
 </section>
+<?php
+}
 
-<?php include 'includes/footer.php'; ?>
+include 'includes/footer.php';
+?>

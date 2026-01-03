@@ -7,13 +7,15 @@ class EnvLoader {
         if (self::$loaded) {
             return;
         }
-        
+
         if ($path === null) {
             $path = dirname(__DIR__) . '/.env';
         }
-        
+
         if (!file_exists($path)) {
-            throw new Exception('.env file not found at: ' . $path);
+            error_log('Warning: .env file not found at: ' . $path . '. Using default values.');
+            self::$loaded = true;
+            return;
         }
         
         $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
