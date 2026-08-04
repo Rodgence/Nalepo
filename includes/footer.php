@@ -37,7 +37,7 @@
                 </div>
             </div>
             <div class="border-t border-gray-700 mt-8 pt-8 text-center">
-                <p class="text-gray-300">&copy; 2025 NALEPO. All rights reserved.</p>
+                <p class="text-gray-300">&copy; 2026 NALEPO. All rights reserved.</p>
             </div>
         </div>
     </footer>
